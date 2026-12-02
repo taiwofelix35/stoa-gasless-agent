@@ -1,0 +1,38 @@
+{
+  "txHash": "0xb8e598bf7d88cac3e2d3cccdafae290881bc5f8f3ce31cfcfa5b302094f126da",
+  "explorerUrl": "https://robinhoodchain.blockscout.com/tx/0xb8e598bf7d88cac3e2d3cccdafae290881bc5f8f3ce31cfcfa5b302094f126da",
+  "blockNumber": "128217950",
+  "status": "success",
+  "gasUsed": "86655",
+  "submittedBy": "0xd54580c8cbf3abc028db4dc05d4ce2f7d117f824",
+  "contract": "0x5fc5360d0400a0fd4f2af552add042d716f1d168",
+  "method": "transferWithAuthorization",
+  "authorization": {
+    "from": "0x047636808AeB3304C8a797565d6c9453ED3F8ff8",
+    "to": "0x198c5C93259BEacd55862B8bEA0474a78441f995",
+    "value": "10000",
+    "valueUsdg": "0.010000",
+    "validAfter": "0",
+    "validBefore": "1796222839"
+  },
+  "signer": "0x047636808AeB3304C8a797565d6c9453ED3F8ff8",
+  "transfers": [
+    {
+      "from": "0x047636808AeB3304C8a797565d6c9453ED3F8ff8",
+      "to": "0x198c5C93259BEacd55862B8bEA0474a78441f995",
+      "value": "10000",
+      "valueUsdg": "0.010000"
+    }
+  ],
+  "authorizationUsed": [
+    {
+      "authorizer": "0x047636808AeB3304C8a797565d6c9453ED3F8ff8"
+    }
+  ],
+  "paidTo": "0x198c5C93259BEacd55862B8bEA0474a78441f995",
+  "valueUsdg": "0.010000",
+  "payer": "0x047636808AeB3304C8a797565d6c9453ED3F8ff8",
+  "payerEthNow": "0.00000000",
+  "payerUsdgNow": "0.090270",
+  "gasless": true
+}

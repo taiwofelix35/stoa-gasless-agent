@@ -1,0 +1,19 @@
+# secrets — never commit
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+keystore*
+*.mnemonic
+
+# run artifacts (full detail incl. typed data); evidence/ is committed on purpose
+runs/
+
+# a signature produced by an external wallet (normally saved under runs/)
+signature.json
+
+# node
+node_modules/
+*.tsbuildinfo
+.DS_Store

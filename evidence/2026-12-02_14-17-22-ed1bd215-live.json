@@ -1,0 +1,165 @@
+{
+  "bounty": "Pay a Stoa agent service gaslessly with USDG \u2014 Stoa \u00d7 Nomad",
+  "generatedAt": "2026-12-02T14:17:22.616Z",
+  "chain": {
+    "name": "Robinhood Chain",
+    "id": 4663,
+    "network": "eip155:4663"
+  },
+  "service": {
+    "id": "ed1bd215",
+    "name": "Stoa trade brief (example)",
+    "endpoint": "https://stoadex.com/api/v1/services/example/brief",
+    "seller": "0x198c5C93259BEacd55862B8bEA0474a78441f995",
+    "priceUsdg": "0.01"
+  },
+  "payer": "0x047636808AeB3304C8a797565d6c9453ED3F8ff8",
+  "relayer": "0xD54580c8CBF3abc028dB4dC05d4ce2F7D117f824",
+  "authorization": {
+    "scheme": "EIP-3009 TransferWithAuthorization (x402 exact)",
+    "valueBaseUnits": "10000",
+    "validAfter": "0",
+    "validBefore": "1796222839",
+    "paymentId": "fd2854891bc09051",
+    "requestBlock": 128217929
+  },
+  "payment": {
+    "txHash": "0xb8e598bf7d88cac3e2d3cccdafae290881bc5f8f3ce31cfcfa5b302094f126da",
+    "blockNumber": "128217950",
+    "gasUsed": "86655",
+    "explorerUrl": "https://robinhoodchain.blockscout.com/tx/0xb8e598bf7d88cac3e2d3cccdafae290881bc5f8f3ce31cfcfa5b302094f126da"
+  },
+  "proofHeader": "stoa3009:ed1bd215:fd2854891bc09051:128217929:0x047636808AeB3304C8a797565d6c9453ED3F8ff8",
+  "serviceCall": {
+    "url": "https://stoadex.com/api/v1/services/example/brief?token=0x13E6993417616De724F2b337D65063f229e96718",
+    "status": 200,
+    "ok": true,
+    "body": {
+      "token": "0x13E6993417616De724F2b337D65063f229e96718",
+      "safety": {
+        "chain": "robinhood",
+        "token": "0x13E6993417616De724F2b337D65063f229e96718",
+        "symbol": "STOA",
+        "test": {
+          "amountIn": "1000000000000000",
+          "gas": "ETH",
+          "buyOk": true,
+          "sellOk": true,
+          "buyTaxPct": 0,
+          "sellTaxPct": 0,
+          "roundTripPct": -5.56,
+          "why": null
+        },
+        "creatorPct": 0,
+        "top10Pct": null,
+        "verdict": "ok",
+        "notes": [],
+        "checkedAt": 1796221042
+      },
+      "market": {
+        "market": {
+          "totalMarketCapUsd": 2043782500000,
+          "marketCapChange24hPct": -1.494,
+          "btcDominancePct": 58.41,
+          "ethDominancePct": 9.935,
+          "btcUsd": 59383.2,
+          "ethUsd": 1663.37,
+          "usdgUsd": 0.9997,
+          "fearAndGreed": {
+            "value": 11,
+            "label": "Extreme fear",
+            "updated": "2026-12-02T14:08:10.021Z"
+          }
+        },
+        "tokens": [
+          {
+            "input": "0x13E6993417616De724F2b337D65063f229e96718",
+            "address": "0x13e6993417616de724f2b337d65063f229e96718",
+            "symbol": "STOA",
+            "name": "STOA",
+            "listedOnCmc": true,
+            "priceUsd": 2.03496e-05,
+            "marketCapUsd": 20349.617,
+            "liquidityUsd": 29260.996,
+            "high24hUsd": 2.79707e-05,
+            "low24hUsd": 1.48976e-05,
+            "last24h": {
+              "volumeUsd": 5990.6907,
+              "trades": 88,
+              "buyers": 31,
+              "sellers": 57,
+              "priceChangePct": -14.52
+            },
+            "pools": 2,
+            "cmcRiskLabel": "safe",
+            "website": "https://stoadex.com",
+            "x": "https://x.com/StoaDex",
+            "source": "CoinMarketCap DEX data"
+          }
+        ],
+        "note": "Context only, not advice. Prices here are CoinMarketCap's; the price a swap gets is the one quote returns. A low market cap or thin liquidity means a large trade moves the price a lot.",
+        "source": "Data from CoinMarketCap (coinmarketcap.com)",
+        "access": "CoinMarketCap Pro API"
+      },
+      "note": "A brief, not advice. Safety: Stoa's simulated buy and sell plus holders. Market: CoinMarketCap."
+    }
+  },
+  "checks": [
+    {
+      "id": "chain",
+      "label": "RPC is Robinhood Chain",
+      "ok": true,
+      "required": true,
+      "detail": "chainId 4663 (expected 4663) via https://rpc.mainnet.chain.robinhood.com"
+    },
+    {
+      "id": "domain",
+      "label": "EIP-712 domain matches USDG.DOMAIN_SEPARATOR()",
+      "ok": true,
+      "required": true,
+      "detail": "on-chain 0x7a3d7400\u2026b62036"
+    },
+    {
+      "id": "payee",
+      "label": "Payer is not the seller",
+      "ok": true,
+      "required": true,
+      "detail": "from 0x047636808AeB3304C8a797565d6c9453ED3F8ff8 \u2192 to 0x198c5C93259BEacd55862B8bEA0474a78441f995"
+    },
+    {
+      "id": "nonce",
+      "label": "Nonce not used before",
+      "ok": true,
+      "required": true,
+      "detail": "authorizationState(payer, nonce) = false"
+    },
+    {
+      "id": "payer-usdg",
+      "label": "Payer holds enough USDG",
+      "ok": true,
+      "required": true,
+      "detail": "0.100270 USDG \u2265 price 0.010000 USDG"
+    },
+    {
+      "id": "window",
+      "label": "Authorization window still open",
+      "ok": true,
+      "required": true,
+      "detail": "validBefore in 1799s"
+    },
+    {
+      "id": "relayer-eth",
+      "label": "Relayer has ETH for gas",
+      "ok": true,
+      "required": true,
+      "detail": "0xD54580c8CBF3abc028dB4dC05d4ce2F7D117f824 holds 0.00002881 ETH"
+    },
+    {
+      "id": "simulate",
+      "label": "eth_call of the signed authorization (free)",
+      "ok": true,
+      "required": true,
+      "detail": "would succeed"
+    }
+  ]
+}

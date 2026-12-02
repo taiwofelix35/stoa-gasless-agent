@@ -1,0 +1,32 @@
+{
+  "name": "stoa-gasless-agent",
+  "version": "1.0.0",
+  "description": "Agent that pays a Stoa agent service gaslessly on Robinhood Chain with USDG (x402 / EIP-3009) — Stoa × Nomad builder bounty entry",
+  "type": "module",
+  "license": "MIT",
+  "engines": {
+    "node": ">=18.18"
+  },
+  "scripts": {
+    "list": "tsx src/cli.ts list",
+    "terms": "tsx src/cli.ts terms",
+    "pay": "tsx src/cli.ts pay",
+    "verify": "tsx src/cli.ts verify",
+    "balances": "tsx src/cli.ts balances",
+    "fund": "tsx src/cli.ts fund",
+    "wallet": "node scripts/new-wallet.mjs",
+    "scan": "node scripts/secret-scan.mjs",
+    "sign": "tsx src/cli.ts sign",
+    "nomad": "tsx src/cli.ts nomad",
+    "proof": "tsx src/cli.ts proof",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "viem": "^2.21.0"
+  },
+  "devDependencies": {
+    "@types/node": "^20.14.0",
+    "tsx": "^4.19.0",
+    "typescript": "^5.6.0"
+  }
+}

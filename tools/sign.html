@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Sign a Stoa gasless payment (EIP-3009) — no ETH needed</title>
+<style>
+  :root { color-scheme: dark; --bg:#0b0f14; --card:#121923; --line:#1f2a37; --text:#e6edf3; --muted:#8b98a5; --ok:#3fb950; --warn:#d29922; --err:#f85149; --acc:#58a6ff; }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--bg); color:var(--text); font:15px/1.5 ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  main { max-width: 860px; margin: 0 auto; padding: 28px 20px 60px; }
+  h1 { font-size: 22px; margin: 0 0 6px; }
+  .sub { color: var(--muted); margin: 0 0 22px; }
+  .card { background: var(--card); border:1px solid var(--line); border-radius: 12px; padding: 18px; margin-bottom: 18px; }
+  label { display:block; font-size: 13px; color: var(--muted); margin-bottom: 6px; }
+  textarea { width:100%; min-height: 170px; background:#0d131b; color:var(--text); border:1px solid var(--line); border-radius:8px; padding:10px; font: 13px/1.4 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+  .row { display:flex; gap:10px; flex-wrap:wrap; margin-top:12px; }
+  button { background:#1f6feb; color:#fff; border:0; border-radius:8px; padding:10px 14px; font-weight:600; cursor:pointer; }
+  button.secondary { background:#21262d; color:var(--text); border:1px solid var(--line); }
+  button:disabled { opacity:.5; cursor:not-allowed; }
+  table { width:100%; border-collapse: collapse; font-size: 14px; }
+  td { padding: 6px 8px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  td:first-child { color: var(--muted); width: 150px; }
+  code, .mono { font: 13px/1.4 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; word-break: break-all; }
+  .msg { margin-top: 12px; padding: 10px 12px; border-radius: 8px; border:1px solid var(--line); background:#0d131b; }
+  .msg.ok { border-color: var(--ok); } .msg.err { border-color: var(--err); } .msg.warn { border-color: var(--warn); }
+  .note { color: var(--muted); font-size: 13px; }
+  .pill { display:inline-block; padding: 2px 8px; border-radius: 999px; font-size: 12px; border:1px solid var(--line); color: var(--muted); margin-right: 6px; }
+  #sig { width:100%; margin-top:8px; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Sign a Stoa gasless payment</h1>
+  <p class="sub">
+    Paste the <code>typed-data.json</code> a dry run saved. Your wallet signs one <b>EIP-3009 TransferWithAuthorization</b>.
+    This is a <b>signature, not a transaction</b>: no ETH, no gas, nothing is broadcast here — the agent's relayer submits it.
+  </p>
+
+  <div class="card">
+    <div class="row" style="margin-top:0">
+      <span class="pill" id="p-status">wallet: not connected</span>
+      <span class="pill" id="p-chain">chain: —</span>
+      <span class="pill" id="p-account">account: —</span>
+    </div>
+    <div class="row">
+      <button id="b-connect">Connect wallet</button>
+      <button id="b-chain" class="secondary">Add / switch to Robinhood Chain (4663)</button>
+    </div>
+    <p class="note" style="margin-top:12px">
+      Robinhood Chain mainnet: RPC <code>https://rpc.mainnet.chain.robinhood.com</code>, explorer <code>https://robinhoodchain.blockscout.com</code>.
+      Signing does not require switching, but the wallet shows a cleaner prompt when the domain's chain is selected.
+    </p>
+  </div>
+
+  <div class="card">
+    <label for="input">typed-data.json (or the raw typed data object)</label>
+    <textarea id="input" placeholder='{ "typedData": { "domain": { "name": "Global Dollar", "version": "1", "chainId": 4663, "verifyingContract": "0x5fc5…d168" }, "types": {…}, "primaryType": "TransferWithAuthorization", "message": { "from": "0x…", "to": "0x…", "value": "10000", "validAfter": "0", "validBefore": "1796…", "nonce": "0x…" } } }'></textarea>
+    <div class="row">
+      <button id="b-sign" disabled>Sign with wallet</button>
+    </div>
+    <div id="summary"></div>
+    <div id="msg"></div>
+    <div id="out" hidden>
+      <label for="sig">65-byte signature — give it to the agent with <code>--resume &lt;run dir&gt; --signature</code></label>
+      <input id="sig" class="mono" readonly />
+      <div class="row">
+        <button id="b-copy" class="secondary">Copy signature</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <b>What you are authorizing</b>
+    <ul class="note">
+      <li>A one-time transfer of <b>exactly the price</b> in USDG (6 decimals) from your address to the seller's wallet, on Robinhood Chain.</li>
+      <li>Only until <code>validBefore</code> (at most 1 hour). Only with Stoa's nonce for this payment; it can be used once.</li>
+      <li>Anyone may submit the signed authorization; the relayer pays the gas. You need <b>no ETH</b>.</li>
+      <li>On-chain transfers cannot be reversed. Check <code>to</code> and <code>value</code> below before signing.</li>
+    </ul>
+  </div>
+
+  <p class="note">Source: part of the stoa-gasless-agent repo. No network calls except your wallet's own <code>eth_signTypedData_v4</code>; this page has no scripts, fonts or trackers from anywhere else.</p>
+</main>
+
+<script>
+(() => {
+  const $ = (id) => document.getElementById(id);
+  const RH_CHAIN = {
+    chainId: '0x1237', chainName: 'Robinhood Chain',
+    nativeCurrency: { name: 'Ether', symbol: 'ETH', decimals: 18 },
+    rpcUrls: ['https://rpc.mainnet.chain.robinhood.com'],
+    blockExplorerUrls: ['https://robinhoodchain.blockscout.com'],
+  };
+  let typedData = null;
+
+  const msg = (text, kind = '') => { const el = $('msg'); el.className = 'msg ' + kind; el.textContent = text; };
+  async function connect() {
+    if (!window.ethereum) { msg('No browser wallet found (window.ethereum). Install MetaMask, Rabby or similar, then reload.', 'err'); return; }
+    try {
+      const accounts = await window.ethereum.request({ method: 'eth_requestAccounts' });
+      $('p-account').textContent = 'account: ' + accounts[0];
+      const chainId = await window.ethereum.request({ method: 'eth_chainId' });
+      $('p-chain').textContent = 'chain: ' + parseInt(chainId, 16);
+      $('p-status').textContent = 'wallet: ' + (window.ethereum.isMetaMask ? 'MetaMask' : 'connected');
+      renderSummary();
+    } catch (e) { msg('Wallet connection refused: ' + (e.message || e), 'err'); }
+  }
+
+  async function addChain() {
+    if (!window.ethereum) { msg('No browser wallet found.', 'err'); return; }
+    try {
+      await window.ethereum.request({ method: 'wallet_addEthereumChain', params: [RH_CHAIN] });
+      msg('Robinhood Chain added / selected.', 'ok');
+    } catch (e) { msg('Could not add chain: ' + (e.message || e), 'err'); }
+  }
+
+  function parse() {
+    const text = $('input').value.trim();
+    if (!text) return null;
+    let obj;
+    try { obj = JSON.parse(text); } catch (e) { throw new Error('Not valid JSON: ' + e.message); }
+    const td = obj && obj.typedData ? obj.typedData : obj;
+    if (!td || td.primaryType !== 'TransferWithAuthorization' || !td.domain || !td.message || !td.types) {
+      throw new Error('This is not a TransferWithAuthorization payload (needs domain, types, primaryType, message).');
+    }
+    // viem-style values may be strings; MetaMask accepts strings for uint256 in typed data.
+    return td;
+  }
+
+  function renderSummary() {
+    const td = typedData; if (!td) return;
+    const m = td.message, d = td.domain;
+    const until = new Date(Number(m.validBefore) * 1000);
+    const rows = [
+      ['from (payer)', m.from],
+      ['to (seller)', m.to],
+      ['value', m.value + ' base units = ' + (Number(m.value) / 1e6).toFixed(6) + ' USDG'],
+      ['validAfter', m.validAfter],
+      ['validBefore', m.validBefore + '  (' + until.toISOString() + ')'],
+      ['nonce', m.nonce],
+      ['domain', d.name + ' / ' + d.version + ' / chainId ' + d.chainId + ' / ' + d.verifyingContract],
+    ];
+    $('summary').innerHTML = '<table>' + rows.map(([k, v]) => `<tr><td>${k}</td><td class="mono">${String(v)}</td></tr>`).join('') + '</table>';
+  }
+
+  async function sign() {
+    if (!typedData) return;
+    if (!window.ethereum) { msg('Connect a wallet first.', 'err'); return; }
+    try {
+      const sig = await window.ethereum.request({ method: 'eth_signTypedData_v4', params: [typedData.message.from, JSON.stringify(typedData)] });
+      if (!/^0x[0-9a-fA-F]{130}$/.test(sig)) throw new Error('Wallet returned an unexpected signature length: ' + sig.length);
+      $('sig').value = sig; $('out').hidden = false;
+      msg('Signed. Nothing was sent to the chain by this page.', 'ok');
+    } catch (e) {
+      msg('Signing failed: ' + (e.message || e), 'err');
+    }
+  }
+
+  $('b-connect').onclick = connect;
+  $('b-chain').onclick = addChain;
+  $('b-sign').onclick = sign;
+  $('b-copy').onclick = () => navigator.clipboard.writeText($('sig').value);
+  $('input').addEventListener('input', () => {
+    try { typedData = parse(); $('b-sign').disabled = !typedData; renderSummary(); msg('Payload loaded. Review the table, then sign.', ''); }
+    catch (e) { typedData = null; $('b-sign').disabled = true; $('summary').innerHTML = ''; msg(e.message, 'err'); }
+  });
+})();
+</script>
+</body>
+</html>

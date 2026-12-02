@@ -1,0 +1,74 @@
+$ npm run pay -- --send
+
+Stoa trade brief (example)  ed1bd215 · analysis · 58 paid calls
+  Example service: Stoa's safety check plus CoinMarketCap context for one Robinhood Chain token, as JSON
+  https://stoadex.com/agents/services#ed1bd215
+
+Payment request (402 terms)
+    price            0.01 USDG (10000 base units)
+    to (seller)      0x198c5C93259BEacd55862B8bEA0474a78441f995
+    network          eip155:4663 · asset 0x5fc5360D0400a0Fd4f2af552ADD042D716F1d168
+    payment id       fd2854891bc09051
+    request block    128217929
+    nonce            0x9553938a…b9166d
+    EIP-712 domain   Global Dollar / 1 / chainId 4663
+
+EIP-3009 authorization
+    from (payer)     0x047636808AeB3304C8a797565d6c9453ED3F8ff8
+    to (seller)      0x198c5C93259BEacd55862B8bEA0474a78441f995
+    value            10000 base units (0.01 USDG)
+    validAfter       0
+    validBefore      1796222839 (in 1800s)
+    nonce            0x9553938a…b9166d
+    typed data       /home/user/stoa-gasless-agent/runs/2026-12-02_14-17-19-ed1bd215-live/typed-data.json
+    signature        0x1dc852666a8975924e… (signed in-process with PAYER_PRIVATE_KEY)
+
+Preflight (read-only)
+  ✔ RPC is Robinhood Chain
+      chainId 4663 (expected 4663) via https://rpc.mainnet.chain.robinhood.com
+  ✔ EIP-712 domain matches USDG.DOMAIN_SEPARATOR()
+      on-chain 0x7a3d7400…b62036
+  ✔ Payer is not the seller
+      from 0x047636808AeB3304C8a797565d6c9453ED3F8ff8 → to 0x198c5C93259BEacd55862B8bEA0474a78441f995
+  ✔ Nonce not used before
+      authorizationState(payer, nonce) = false
+  ✔ Payer holds enough USDG
+      0.100270 USDG ≥ price 0.010000 USDG
+  ✔ Authorization window still open
+      validBefore in 1799s
+  ✔ Relayer has ETH for gas
+      0xD54580c8CBF3abc028dB4dC05d4ce2F7D117f824 holds 0.00002881 ETH
+  ✔ eth_call of the signed authorization (free)
+      would succeed
+
+Submitting via relayer
+    relayer          0xD54580c8CBF3abc028dB4dC05d4ce2F7D117f824 (0.00002881 ETH for gas)
+    payer ETH        not needed — the payer only signed
+    ✔ https://robinhoodchain.blockscout.com/tx/0xb8e598bf7d88cac3e2d3cccdafae290881bc5f8f3ce31cfcfa5b302094f126da
+    tx               0xb8e598bf7d88cac3e2d3cccdafae290881bc5f8f3ce31cfcfa5b302094f126da  (block 128217950, gas 86655)
+
+Calling the service
+    GET              https://stoadex.com/api/v1/services/example/brief?token=0x13E6993417616De724F2b337D65063f229e96718
+    X-Stoa-Pay       stoa3009:ed1bd215:fd2854891bc09051:128217929:0x047636808AeB3304C8a797565d6c9453ED3F8ff8
+    HTTP 200
+{"token":"0x13E6993417616De724F2b337D65063f229e96718","safety":{"chain":"robinhood","token":"0x13E6993417616De724F2b337D65063f229e96718","symbol":"STOA","test":{"amountIn":"1000000000000000","gas":"ETH","buyOk":true,"sellOk":true,"buyTaxPct":0,"sellTaxPct":0,"roundTripPct":-5.56,"why":null},"creatorPct":0,"top10Pct":null,"verdict":"ok","notes":[],"checkedAt":1796221042},"market":{"market":{"totalMarketCapUsd":2043782500000,"marketCapChange24hPct":-1.494,"btcDominancePct":58.41,"ethDominancePct":9.935,"btcUsd":59383.2,"ethUsd":1663.37,"usdgUsd":0.9997,"fearAndGreed":{"value":11,"label":"Extreme fear","updated":"2026-12-02T14:08:10.021Z"}},"tokens":[{"input":"0x13E6993417616De724F2b337D65063f229e96718","address":"0x13e6993417616de724f2b337d65063f229e96718","symbol":"STOA","name":"STOA","listedOnCmc":true,"priceUsd":0.0000203496,"marketCapUsd":20349.617,"liquidityUsd":29260.996,"high24hUsd":0.0000279707,"low24hUsd":0.0000148976,"last24h":{"volumeUsd":5990.6907,"trades":88,"buyers":31,"sellers":57,"priceChangePct":-14.52},"pools":2,"cmcRiskLabel":"safe","website":"https://stoadex.com","x":"https://x.com/StoaDex","source":"CoinMarketCap DEX data"}],"note":"Context only, not advice. Prices here are CoinMarketCap's; the price a swap gets is the one quote returns. A low market cap or thin liquidity means a large trade moves the price a lot.","source":"Data from CoinMarketCap (coinmarketcap.com)","access":"CoinMarketCap Pro API"},"note":"A brief, not advice. Safety: Stoa's simulated buy and sell plus holders. Market: CoinMarketCap."}
+
+Hand-in summary
+    tx hash          0xb8e598bf7d88cac3e2d3cccdafae290881bc5f8f3ce31cfcfa5b302094f126da
+    explorer         https://robinhoodchain.blockscout.com/tx/0xb8e598bf7d88cac3e2d3cccdafae290881bc5f8f3ce31cfcfa5b302094f126da
+    service result   OK
+    evidence         /home/user/stoa-gasless-agent/evidence/2026-12-02_14-17-22-ed1bd215-live.json
+    full run         runs/2026-12-02_14-17-19-ed1bd215-live
+
+$ npm run proof -- --tx 0xb8e598bf7d88cac3e2d3cccdafae290881bc5f8f3ce31cfcfa5b302094f126da
+
+On-chain proof  https://robinhoodchain.blockscout.com/tx/0xb8e598bf7d88cac3e2d3cccdafae290881bc5f8f3ce31cfcfa5b302094f126da
+  block             128217950 · status success · gas 86655
+  contract / method USDG.transferWithAuthorization
+  submitted by      0xd54580c8cbf3abc028db4dc05d4ce2f7d117f824  (the relayer — it paid the gas)
+  authorization     from 0x047636808AeB3304C8a797565d6c9453ED3F8ff8 → to 0x198c5C93259BEacd55862B8bEA0474a78441f995, 0.010000 USDG, nonce 0x9553938a…b9166d
+  signature recovers 0x047636808AeB3304C8a797565d6c9453ED3F8ff8 (= payer ✔)
+  Transfer logs     0x047636808AeB3304C8a797565d6c9453ED3F8ff8 → 0x198c5C93259BEacd55862B8bEA0474a78441f995 0.010000 USDG
+  AuthorizationUsed 0x047636808AeB3304C8a797565d6c9453ED3F8ff8 / 0x9553938a…b9166d
+  payer now         0x047636808AeB3304C8a797565d6c9453ED3F8ff8  holds 0.00000000 ETH, 0.090270 USDG
+  gasless           yes — the payer never held ETH and did not submit the transaction
